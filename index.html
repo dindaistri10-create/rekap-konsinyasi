@@ -283,7 +283,7 @@ form.addEventListener('submit', (e) => {
 // Data contoh (fiktif)
 document.getElementById('btn-contoh').addEventListener('click', () => {
   const c = (bulan, faktur, pbf, nilai, cabang, jt) => ({ id: faktur + '-' + cabang + '-' + Math.random().toString(36).slice(2, 6), bulan, faktur, pbf, nilai, jt: jt || '', cabang, dicek: false, dibayar: false });
-  data = data.concat([
+  const contoh = [
     c('2026-10', 'CTH-001', 'PBF SEHAT JAYA', 1250000, 'BRW', '2026-11-15'),
     c('2026-10', 'CTH-002', 'PBF SEHAT JAYA', 830000, 'SMT', '2026-11-15'),
     c('2026-10', 'CTH-003', 'PBF SEHAT JAYA', 412500, 'NLY', '2026-11-15'),
@@ -291,7 +291,13 @@ document.getElementById('btn-contoh').addEventListener('click', () => {
     c('2026-10', 'INV-78', 'MITRA FARMA', 975000, 'LBS'),
     c('2026-11', 'CTH-010', 'PBF SEHAT JAYA', 640000, 'BRW', '2026-12-15'),
     c('2026-11', 'NM-5', 'NUSA MEDIKA', 1500000, 'AJN', '2026-12-20'),
-  ]);
+  ];
+  // Jangan menambah data contoh yang sudah ada (cegah faktur dobel kalau tombol ditekan lagi)
+  const ada = new Set(data.map((f) => f.pbf + '|' + f.faktur.toUpperCase()));
+  const baru = contoh.filter((f) => !ada.has(f.pbf + '|' + f.faktur.toUpperCase()));
+  if (!baru.length) { err.textContent = 'Data contoh sudah ada, tidak ditambahkan lagi.'; return; }
+  err.textContent = '';
+  data = data.concat(baru);
   save(); render();
 });
 

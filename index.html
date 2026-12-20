@@ -45,6 +45,22 @@
   .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
   .note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
   details summary { cursor: pointer; font-weight: 600; }
+  /* Tampilan HP: tabel faktur jadi kartu, supaya tidak perlu geser ke samping */
+  @media (max-width: 640px) {
+    .stack thead { display: none; }
+    .stack, .stack tbody, .stack tr { display: block; width: 100%; }
+    .stack tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .stack td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 4px 10px; white-space: normal; text-align: right; }
+    .stack td::before { content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; }
+    .stack td:empty { display: none; }
+    .stack tr.month { padding: 0; border: 0; }
+    .stack tr.month td { padding: 10px; text-align: left; }
+    .stack tr.month td::before, .stack tr.gap td::before { content: none; }
+    .stack tr.gap td { height: 10px; }
+    .stack .row-actions { flex-wrap: wrap; justify-content: flex-end; }
+    .stack .row-actions button { padding: 7px 10px; font-size: 13px; }
+    .fit th, .fit td { white-space: normal; padding: 6px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
@@ -88,7 +104,7 @@
       <button class="btn-danger" id="btn-reset" type="button">Hapus semua data</button>
     </div>
     <div class="wrap">
-      <table>
+      <table class="stack">
         <thead><tr><th>No</th><th>No. faktur</th><th>PBF</th><th class="num">Nilai</th><th class="num">Total PBF</th><th>Jatuh tempo</th><th>Cabang</th><th>Aksi</th></tr></thead>
         <tbody id="tb-belum"></tbody>
       </table>
@@ -100,14 +116,14 @@
   <section class="card" id="rekap">
     <h2>Rekap per PBF</h2>
     <div class="wrap">
-      <table>
+      <table class="fit">
         <thead><tr><th>No</th><th>PBF</th><th class="num">Faktur</th><th class="num">Total (Rp)</th></tr></thead>
         <tbody id="tb-rekap"></tbody>
       </table>
     </div>
     <h2 style="margin-top:16px">Rekap per bulan</h2>
     <div class="wrap">
-      <table>
+      <table class="fit">
         <thead><tr><th>Bulan</th><th class="num">Faktur</th><th class="num">Total (Rp)</th></tr></thead>
         <tbody id="tb-bulan"></tbody>
       </table>
@@ -118,7 +134,7 @@
     <details>
       <summary>Sudah dibayar (<span id="n-lunas">0</span> faktur) — tidak dihitung di total</summary>
       <div class="wrap" style="margin-top:10px">
-        <table>
+        <table class="stack">
           <thead><tr><th>Bulan</th><th>No. faktur</th><th>PBF</th><th class="num">Nilai</th><th>Cabang</th><th>Aksi</th></tr></thead>
           <tbody id="tb-lunas"></tbody>
         </table>
@@ -155,6 +171,17 @@ function grouped(list) {
     m.get(f.pbf).push(f);
   }
   return [...months.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+// Beri label kolom di tiap sel, dipakai saat tampilan HP (kartu)
+function labelCells() {
+  document.querySelectorAll('table.stack').forEach((t) => {
+    const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent);
+    t.querySelectorAll('tbody tr').forEach((tr) => {
+      if (tr.classList.contains('month') || tr.classList.contains('gap')) return;
+      [...tr.children].forEach((td, i) => { td.dataset.label = heads[i] || ''; });
+    });
+  });
 }
 
 function render() {
@@ -219,6 +246,7 @@ function render() {
   // Saran isian
   const fill = (id, vals) => { const d = document.getElementById(id); d.replaceChildren(...[...new Set(vals)].filter(Boolean).map((v) => { const o = document.createElement('option'); o.value = v; return o; })); };
   fill('pbf-list', data.map((f) => f.pbf));
+  labelCells();
   fill('cabang-list', ['AJN','BMJ','BRW','BSM','BTB','KTP','LBS','NLY','PRN','SMT','TSQ', ...data.map((f) => f.cabang)]);
 }
 
